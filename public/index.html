@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Book Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent2: #e8c87a;
+    --text: #f0ece4;
+    --muted: #888;
+    --red: #e05a5a;
+    --green: #5aaa7a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+
+  .logo span { color: var(--text); }
+
+  nav { display: flex; gap: 0.5rem; }
+
+  nav button {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  nav button:hover { color: var(--text); border-color: var(--border); }
+  nav button.active { color: var(--accent); border-color: var(--accent); background: rgba(200,169,110,0.08); }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-title span { color: var(--accent); }
+
+  /* ADD BUTTON */
+  .btn-add {
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+  }
+
+  .btn-add:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover { border-color: #3a3a3a; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  .card:hover::before { opacity: 1; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .card-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+  .badge {
+    display: inline-block;
+    background: rgba(200,169,110,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(200,169,110,0.25);
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: #aaa;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .ratings { font-size: 0.8rem; color: var(--muted); }
+  .ratings span { color: #f0b429; }
+
+  .card-actions { display: flex; gap: 0.4rem; }
+
+  .btn-icon {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn-icon:hover { color: var(--text); border-color: #444; }
+  .btn-icon.del:hover { color: var(--red); border-color: var(--red); background: rgba(224,90,90,0.08); }
+  .btn-icon.edit:hover { color: var(--accent); border-color: var(--accent); background: rgba(200,169,110,0.08); }
+
+  /* SIMPLE CARDS (author/cat/pub) */
+  .simple-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.3s ease both;
+    transition: all 0.2s;
+  }
+
+  .simple-card:hover { border-color: #3a3a3a; }
+
+  .simple-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .simple-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--accent);
+  }
+
+  .form-group { margin-bottom: 1rem; }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .form-group select option { background: var(--card); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .modal-footer { display: flex; gap: 0.8rem; margin-top: 1.5rem; justify-content: flex-end; }
+
+  .btn-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { color: var(--text); border-color: #444; }
+
+  .btn-save {
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--accent2); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    color: var(--text);
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { border-left-color: var(--red); }
+
+  /* LOADING */
+  .loading {
+    text-align: center;
+    padding: 4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty {
+    text-align: center;
+    padding: 4rem;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📚 Book<span>Library</span></div>
+  <nav>
+    <button class="active" onclick="showSection('books')">Könyvek</button>
+    <button onclick="showSection('authors')">Szerzők</button>
+    <button onclick="showSection('categories')">Kategóriák</button>
+    <button onclick="showSection('publishers')">Kiadók</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- BOOKS -->
+  <div id="section-books">
+    <div class="section-header">
+      <h1 class="section-title">Könyv<span>tár</span></h1>
+      <button class="btn-add" onclick="openModal('book')">＋ Új könyv</button>
+    </div>
+    <div id="books-grid" class="grid">
+      <div class="loading"><div class="spinner"></div>Betöltés...</div>
+    </div>
+  </div>
+
+  <!-- AUTHORS -->
+  <div id="section-authors" style="display:none">
+    <div class="section-header">
+      <h1 class="section-title">Szer<span>zők</span></h1>
+      <button class="btn-add" onclick="openModal('author')">＋ Új szerző</button>
+    </div>
+    <div id="authors-list" class="simple-list">
+      <div class="loading"><div class="spinner"></div>Betöltés...</div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div id="section-categories" style="display:none">
+    <div class="section-header">
+      <h1 class="section-title">Kategó<span>riák</span></h1>
+      <button class="btn-add" onclick="openModal('category')">＋ Új kategória</button>
+    </div>
+    <div id="categories-list" class="simple-list">
+      <div class="loading"><div class="spinner"></div>Betöltés...</div>
+    </div>
+  </div>
+
+  <!-- PUBLISHERS -->
+  <div id="section-publishers" style="display:none">
+    <div class="section-header">
+      <h1 class="section-title">Kia<span>dók</span></h1>
+      <button class="btn-add" onclick="openModal('publisher')">＋ Új kiadó</button>
+    </div>
+    <div id="publishers-list" class="simple-list">
+      <div class="loading"><div class="spinner"></div>Betöltés...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Új elem</div>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Mégse</button>
+      <button class="btn-save" onclick="saveModal()">Mentés</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:8000';
+let currentSection = 'books';
+let modalType = '';
+let editId = null;
+let authors = [], categories = [], publishers = [];
+
+// ─── NAVIGATION ───────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('nav button').forEach((b, i) => {
+    b.classList.toggle('active', ['books','authors','categories','publishers'][i] === name);
+  });
+  ['books','authors','categories','publishers'].forEach(s => {
+    document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+  });
+  currentSection = name;
+  loadSection(name);
+}
+
+function loadSection(name) {
+  if (name === 'books') loadBooks();
+  else if (name === 'authors') loadSimple('authors');
+  else if (name === 'categories') loadSimple('categories');
+  else if (name === 'publishers') loadSimple('publishers');
+}
+
+// ─── API HELPERS ──────────────────────────────────────
+async function api(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  if (r.status === 204) return null;
+  return r.json();
+}
+
+// ─── BOOKS ────────────────────────────────────────────
+async function loadBooks() {
+  const el = document.getElementById('books-grid');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Betöltés...</div>';
+  try {
+    const books = await api('/books');
+    if (!books.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Nincs könyv még.</div>'; return; }
+    el.innerHTML = books.map(b => `
+      <div class="card">
+        <div class="card-title">${b.name}</div>
+        <div class="card-meta">
+          <span>✍️ ${b.author || '—'}</span>
+          <span>🏢 ${b.publisher || '—'}</span>
+          <span><span class="badge">${b.category || '—'}</span></span>
+        </div>
+        ${b.description ? `<div class="card-desc">${b.description}</div>` : ''}
+        <div class="card-footer">
+          <div>
+            <div class="price">${b.price ? b.price + ' Ft' : '—'}</div>
+            <div class="ratings"><span>★</span> ${b.ratings || '—'}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-icon edit" onclick="editBook(${b.id})" title="Szerkesztés">✏️</button>
+            <button class="btn-icon del" onclick="deleteItem('books', ${b.id})" title="Törlés">🗑️</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { el.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>Nem sikerült betölteni.</div>'; }
+}
+
+// ─── SIMPLE (author/cat/pub) ──────────────────────────
+async function loadSimple(type) {
+  const el = document.getElementById(type + '-list');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Betöltés...</div>';
+  try {
+    const items = await api('/' + type);
+    if (!items.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Nincs még bejegyzés.</div>'; return; }
+    el.innerHTML = items.map(item => `
+      <div class="simple-card">
+        <div class="simple-card-name">${item.name}</div>
+        <div class="card-actions">
+          <button class="btn-icon edit" onclick="editSimple('${type}', ${item.id}, '${item.name.replace(/'/g,"\\'")}')">✏️</button>
+          <button class="btn-icon del" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { el.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>Nem sikerült betölteni.</div>'; }
+}
+
+// ─── DELETE ───────────────────────────────────────────
+async function deleteItem(type, id) {
+  if (!confirm('Biztosan törlöd?')) return;
+  await api('/' + type + '/' + id, 'DELETE');
+  showToast('Törölve!');
+  loadSection(currentSection);
+}
+
+// ─── MODAL ────────────────────────────────────────────
+async function openModal(type, id = null) {
+  modalType = type;
+  editId = id;
+
+  if (type === 'book') {
+    // load dropdowns
+    [authors, categories, publishers] = await Promise.all([
+      api('/authors'), api('/categories'), api('/publishers')
+    ]);
+  }
+
+  document.getElementById('modal-title').textContent =
+    (id ? 'Szerkesztés' : 'Új') + ' — ' + {book:'Könyv', author:'Szerző', category:'Kategória', publisher:'Kiadó'}[type];
+
+  document.getElementById('modal-body').innerHTML = type === 'book' ? bookForm() : simpleForm(type);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function bookForm(b = {}) {
+  return `
+    <div class="form-group">
+      <label>Cím *</label>
+      <input id="f-name" value="${b.name||''}" placeholder="Könyv címe">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ISBN</label>
+        <input id="f-isbn" value="${b.isbn||''}" placeholder="ISBN">
+      </div>
+      <div class="form-group">
+        <label>Ár (Ft)</label>
+        <input id="f-price" type="number" value="${b.price||''}" placeholder="pl. 3990">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Leírás</label>
+      <textarea id="f-desc" placeholder="Rövid leírás...">${b.description||''}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Értékelés (0-5)</label>
+        <input id="f-ratings" type="number" step="0.1" min="0" max="5" value="${b.ratings||''}">
+      </div>
+      <div class="form-group">
+        <label>Borító URL</label>
+        <input id="f-cover" value="${b.cover_url||''}" placeholder="https://...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Szerző *</label>
+        <select id="f-author">
+          <option value="">— válassz —</option>
+          ${authors.map(a => `<option value="${a.id}" ${b.author_id==a.id?'selected':''}>${a.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Kiadó *</label>
+        <select id="f-publisher">
+          <option value="">— válassz —</option>
+          ${publishers.map(p => `<option value="${p.id}" ${b.publisher_id==p.id?'selected':''}>${p.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Kategória *</label>
+      <select id="f-category">
+        <option value="">— válassz —</option>
+        ${categories.map(c => `<option value="${c.id}" ${b.category_id==c.id?'selected':''}>${c.name}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function simpleForm(type, name = '') {
+  const labels = { author:'Szerző neve', category:'Kategória neve', publisher:'Kiadó neve' };
+  return `
+    <div class="form-group">
+      <label>${labels[type]} *</label>
+      <input id="f-name" value="${name}" placeholder="${labels[type]}">
+    </div>
+  `;
+}
+
+async function editBook(id) {
+  await openModal('book', id);
+  const b = await api('/books/' + id);
+  document.getElementById('modal-body').innerHTML = bookForm(b);
+  // set selects
+  document.getElementById('f-author').value = b.author_id;
+  document.getElementById('f-publisher').value = b.publisher_id;
+  document.getElementById('f-category').value = b.category_id;
+}
+
+function editSimple(type, id, name) {
+  modalType = type;
+  editId = id;
+  document.getElementById('modal-title').textContent = 'Szerkesztés';
+  document.getElementById('modal-body').innerHTML = simpleForm(type, name);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+async function saveModal() {
+  let data = {};
+
+  if (modalType === 'book') {
+    const name = document.getElementById('f-name').value.trim();
+    const author_id = document.getElementById('f-author').value;
+    const publisher_id = document.getElementById('f-publisher').value;
+    const category_id = document.getElementById('f-category').value;
+    if (!name || !author_id || !publisher_id || !category_id) { showToast('Töltsd ki a kötelező mezőket!', true); return; }
+    data = {
+      name,
+      isbn: document.getElementById('f-isbn').value || null,
+      price: document.getElementById('f-price').value || null,
+      description: document.getElementById('f-desc').value || null,
+      ratings: document.getElementById('f-ratings').value || null,
+      cover_url: document.getElementById('f-cover').value || null,
+      author_id: parseInt(author_id),
+      publisher_id: parseInt(publisher_id),
+      category_id: parseInt(category_id),
+    };
+  } else {
+    const name = document.getElementById('f-name').value.trim();
+    if (!name) { showToast('Add meg a nevet!', true); return; }
+    data = { name };
+  }
+
+  const endpoint = '/' + (modalType === 'book' ? 'books' : modalType + 's');
+  if (editId) {
+    await api(endpoint + '/' + editId, 'PUT', data);
+    showToast('Módosítva!');
+  } else {
+    await api(endpoint, 'POST', data);
+    showToast('Létrehozva!');
+  }
+
+  closeModal();
+  loadSection(currentSection);
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function showToast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (error ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// ─── INIT ─────────────────────────────────────────────
+loadBooks();
+</script>
+</body>
+</html>
